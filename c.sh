@@ -1,1 +1,1 @@
-x86_64-w64-mingw32-gcc -ffreestanding -nostdlib -I/usr/include/efi -I/usr/include/efi/x86_64 -Wl,--subsystem,10 -e efi_main boot.c -o disque/EFI/BOOT/BOOTX64.EFI && qemu-system-x86_64 -bios /usr/share/ovmf/OVMF.fd -drive format=raw,file=fat:rw:disque && clear
+x86_64-w64-mingw32-gcc -ffreestanding -nostdlib -I/usr/include/efi -I/usr/include/efi/x86_64 -Wl,--subsystem,10 -e efi_main boot.c affichage.c -o disque/EFI/BOOT/BOOTX64.EFI && qemu-system-x86_64 -bios /usr/share/ovmf/OVMF.fd -drive format=raw,file=fat:rw:disque && clear
