@@ -1,5 +1,6 @@
 #include <efi.h>
 #include "affichage.h"
+#include "fichiers.h"
 
 int mes_egales(const CHAR16 *a, const CHAR16 *b)
 {
@@ -56,6 +57,10 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
             else if (mes_egales(ligne, L"clear"))
             {
                 st->ConOut->ClearScreen(st->ConOut);
+            }
+            else if (mes_egales(ligne, L"ls"))
+            {
+                lister_fichiers(image, st);
             }
             else if (mes_egales(ligne, L"restart"))
             {

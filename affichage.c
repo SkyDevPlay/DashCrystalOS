@@ -24,6 +24,7 @@ void afficher_aide(EFI_SYSTEM_TABLE *st, int couleur)
     afficher(st, L"| color - Change la couleur du texte  |\r\n");
     afficher(st, L"| restart - Redémarre le système      |\r\n");
     afficher(st, L"| shutdown - Éteint le système        |\r\n");
+    afficher(st, L"| ls - Liste les fichiers du disque   |\r\n");
     afficher(st, L"_______________________________________\r\n");
     st->ConOut->SetAttribute(st->ConOut, couleur);
 }
