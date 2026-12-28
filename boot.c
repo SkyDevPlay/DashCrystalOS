@@ -22,6 +22,8 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
     
     CHAR16 ligne[128];
     int longueur = 0;
+    int attend_message = 0;
+
     
     while (1)
 {
@@ -34,14 +36,57 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
     CHAR16 texte[2];
     texte[0] = key.UnicodeChar;
     texte[1] = L'\0';
-    
     if (key.UnicodeChar == L'\r')
 {
     ligne[longueur] = L'\0';
     st->ConOut->OutputString(st->ConOut, L"\r\n");
-    st->ConOut->OutputString(st->ConOut, ligne);
-    st->ConOut->OutputString(st->ConOut, L"\n");
+    if (attend_message == 1)
+    {
+        st->ConOut->OutputString(st->ConOut, ligne);
+        st->ConOut->OutputString(st->ConOut, L"\r\n");
+        attend_message = 0;
+    }
+    else if (mes_egales(ligne, L"help"))
+{
+    st->ConOut->OutputString(st->ConOut, L"Commandes disponibles :\r\n");
+    st->ConOut->OutputString(st->ConOut, L"_______________________________________\r\n");
+    st->ConOut->OutputString(st->ConOut, L"| help - Affiche toutes les commandes |\r\n");
+    st->ConOut->OutputString(st->ConOut, L"| clear - Efface l'ecran              |\r\n");
+    st->ConOut->OutputString(st->ConOut, L"| echo - Ecrit un message textuel     |\r\n");        
+    st->ConOut->OutputString(st->ConOut, L"| exit - Quitte le shell              |\r\n");
+    st->ConOut->OutputString(st->ConOut, L"_______________________________________\r\n");
+}
+else if (mes_egales(ligne, L"clear"))
+{
+    st->ConOut->ClearScreen(st->ConOut);
+}
+else if (mes_egales(ligne, L"exit"))
+{
+    st->ConOut->OutputString(st->ConOut, L"Exiting shell...\r\n");
+    break;
+}
+else if (mes_egales(ligne, L""))
+{
+    /* ne rien faire */
+}
+else if (mes_egales(ligne, L"echo"))
+{
+    st->ConOut->OutputString(st->ConOut, L"Message : ");
+    attend_message = 1;
+}
+else
+{
+    st->ConOut->OutputString(st->ConOut, L"Commande inconnue\r\n");
+}
     longueur = 0;
+}
+else if (key.UnicodeChar == L'\b')
+{
+    if (longueur > 0)
+    {
+        longueur--;
+        st->ConOut->OutputString(st->ConOut, L"\b \b");
+    }
 }
 else if (longueur < 127){
     ligne[longueur] = key.UnicodeChar;
@@ -49,4 +94,5 @@ else if (longueur < 127){
     st->ConOut->OutputString(st->ConOut, texte);
 }
 }
+return EFI_SUCCESS;
 }
