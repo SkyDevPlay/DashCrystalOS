@@ -13,16 +13,31 @@ int mes_egales(const CHAR16 *a, const CHAR16 *b) {
     return 0;
 }
 
+void afficher(EFI_SYSTEM_TABLE *st, CHAR16 *texte)
+{
+    st->ConOut->OutputString(st->ConOut, texte);
+}
+
+void afficher_prompt(EFI_SYSTEM_TABLE *st, int couleur)
+{
+    st->ConOut->SetAttribute(st->ConOut, EFI_CYAN);
+    st->ConOut->OutputString(st->ConOut, L"crystal> ");
+    st->ConOut->SetAttribute(st->ConOut, couleur);
+}
+
 EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
 {
+    st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
     st->ConOut->ClearScreen(st->ConOut);
     st->ConOut->OutputString(st->ConOut, L"Loading DASH_CRYSTAL OS...\r\n");
     st->ConOut->OutputString(st->ConOut, L"Init typ1 of shell v2.1\r\n");
     st->ConOut->OutputString(st->ConOut, L"Launching rea_code\r\n");
+    afficher_prompt(st, EFI_LIGHTGRAY);
     
     CHAR16 ligne[128];
     int longueur = 0;
     int attend_message = 0;
+    int couleur = EFI_LIGHTGRAY;
 
     
     while (1)
@@ -54,6 +69,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
     st->ConOut->OutputString(st->ConOut, L"| clear - Efface l'ecran              |\r\n");
     st->ConOut->OutputString(st->ConOut, L"| echo - Ecrit un message textuel     |\r\n");        
     st->ConOut->OutputString(st->ConOut, L"| exit - Quitte le shell              |\r\n");
+    st->ConOut->OutputString(st->ConOut, L"| color - Change la couleur du texte  |\r\n");
     st->ConOut->OutputString(st->ConOut, L"_______________________________________\r\n");
 }
 else if (mes_egales(ligne, L"clear"))
@@ -67,17 +83,28 @@ else if (mes_egales(ligne, L"exit"))
 }
 else if (mes_egales(ligne, L""))
 {
-    /* ne rien faire */
 }
 else if (mes_egales(ligne, L"echo"))
 {
     st->ConOut->OutputString(st->ConOut, L"Message : ");
     attend_message = 1;
 }
+else if (mes_egales(ligne, L"color"))
+{
+if (couleur == EFI_LIGHTGRAY)
+    couleur = EFI_YELLOW;
+else if (couleur == EFI_YELLOW)
+    couleur = EFI_LIGHTBLUE;
+else
+    couleur = EFI_LIGHTGRAY;
+    st->ConOut->SetAttribute(st->ConOut, couleur);
+}
 else
 {
     st->ConOut->OutputString(st->ConOut, L"Commande inconnue\r\n");
 }
+if (attend_message == 0)
+    afficher_prompt(st, couleur);
     longueur = 0;
 }
 else if (key.UnicodeChar == L'\b')
