@@ -1,6 +1,7 @@
 #include <efi.h>
 #include "affichage.h"
 #include "fichiers.h"
+#include "claviers.h"
 
 int mes_egales(const CHAR16 *a, const CHAR16 *b)
 {
@@ -14,7 +15,17 @@ int mes_egales(const CHAR16 *a, const CHAR16 *b)
     }
     return 0;
 }
-
+int commence_par(const CHAR16 *ligne, const CHAR16 *prefixe)
+{
+    while (*prefixe != '\0')
+    {
+        if (*ligne != *prefixe)
+            return 0;
+        ligne++;
+        prefixe++;
+    }
+    return 1;
+}
 EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
 {
     st->BootServices->SetWatchdogTimer(0, 0, 0, NULL);
@@ -36,7 +47,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
         while (st->ConIn->ReadKeyStroke(st->ConIn, &key) != EFI_SUCCESS)
         {
         }
-
+        key.UnicodeChar = vers_azerty(key.UnicodeChar);
         CHAR16 texte[2];
         texte[0] = key.UnicodeChar;
         texte[1] = L'\0';
@@ -57,6 +68,11 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
             else if (mes_egales(ligne, L"clear"))
             {
                 st->ConOut->ClearScreen(st->ConOut);
+            }
+            else if (commence_par(ligne, L"cat "))
+            {
+                afficher(st, ligne + 4);
+                afficher(st, L"\r\n");
             }
             else if (mes_egales(ligne, L"ls"))
             {
